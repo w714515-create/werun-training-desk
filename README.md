@@ -10,6 +10,11 @@
 | **单机版 HTML**（推荐） | 只想快点用起来 | 下载 `WERUN-单机版.html` → 双击打开 |
 | **DSH 插件版** | 平时在用 DeepSeek Harness | 装 `dsh-plugins/werun-training-desk` → 左侧栏出现「WERUN 训练」 |
 
+**直接下载（Release）**
+
+- 单机版：https://github.com/w714515-create/werun-training-desk/releases/download/v1.0.0/WERUN-standalone.html
+- 插件包：https://github.com/w714515-create/werun-training-desk/releases/download/v1.0.0/WERUN-DSH-plugins-v1.0.0.zip
+
 ---
 
 ## 用法一：单机版 HTML（不用装任何东西）
