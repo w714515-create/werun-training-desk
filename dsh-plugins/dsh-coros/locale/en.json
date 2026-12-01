@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "COROS data connection",
+    "description": "Adds a COROS entry to the left sidebar and connects the MCP server at https://mcp.coros.com/mcp through the official COROS OAuth login, giving the agent mcp__coros__* tools for workouts, sleep and health data, and training plans. Open the COROS panel from the sidebar and authorize once in your browser; credentials stay in the local credential store and Disconnect clears them.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "高驰 COROS 数据接入",
+    "description": "在左侧栏加入高驰入口，通过高驰官方 OAuth 登录连接 mcp.coros.com 的 MCP 服务，让智能体获得 mcp__coros__* 工具，读取训练、睡眠与健康数据并管理训练计划。点击左侧栏的 COROS 图标，在面板中完成一次浏览器授权；授权凭据保存在本机凭据库，断开连接可随时清除。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

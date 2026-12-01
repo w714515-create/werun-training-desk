@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <rect x="0" y="0" width="640" height="300" rx="12" fill="#1b2430"/>
+  <rect x="24" y="24" width="120" height="252" rx="10" fill="#10161f"/>
+  <rect x="40" y="40" width="88" height="36" rx="8" fill="#247bbf"/>
+  <circle cx="60" cy="58" r="8" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <path d="M55 60h3l1.4-2.6 2 4.2 1.3-2.6h3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="56" y="52" width="0" height="0"/>
+  <rect x="40" y="96" width="88" height="8" rx="4" fill="#2a3442"/>
+  <rect x="40" y="116" width="88" height="8" rx="4" fill="#2a3442"/>
+  <rect x="40" y="136" width="88" height="8" rx="4" fill="#2a3442"/>
+  <rect x="160" y="24" width="320" height="252" rx="10" fill="#141c27"/>
+  <rect x="176" y="44" width="288" height="56" rx="10" fill="#1e2936"/>
+  <circle cx="200" cy="72" r="12" fill="#247bbf"/>
+  <rect x="220" y="60" width="120" height="10" rx="5" fill="#dbe4ee"/>
+  <rect x="220" y="78" width="80" height="8" rx="4" fill="#3a4658"/>
+  <rect x="176" y="116" width="288" height="76" rx="10" fill="#1e2936"/>
+  <rect x="192" y="132" width="150" height="10" rx="5" fill="#dbe4ee"/>
+  <rect x="192" y="152" width="256" height="8" rx="4" fill="#3a4658"/>
+  <rect x="192" y="166" width="200" height="8" rx="4" fill="#3a4658"/>
+  <rect x="176" y="208" width="128" height="40" rx="10" fill="#247bbf"/>
+  <rect x="196" y="222" width="88" height="10" rx="5" fill="#ffffff" opacity="0.9"/>
+  <rect x="504" y="96" width="112" height="112" rx="56" fill="#22354b"/>
+  <path d="M532 152h56M542 142l-10 10 10 10M578 142l10 10-10 10" fill="none" stroke="#7fb4e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M496 130h-20M496 174h-20" stroke="#7fb4e8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <path d="M560 90v-18M560 214v-18" stroke="#7fb4e8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+</svg>
