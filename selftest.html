@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>WERUN 自测</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles-app.css">
+</head>
+<body>
+<header class="app">
+  <div class="brand"><span class="mark">WERUN</span><span class="sub">SELF TEST</span></div>
+  <nav id="nav">
+    <button data-view="today" class="active">今日</button>
+    <button data-view="plan">计划</button>
+    <button data-view="records">记录</button>
+    <button data-view="data">数据</button>
+    <button data-view="analysis">分析</button>
+    <button data-view="coach">教练</button>
+    <button data-view="profile">我的</button>
+  </nav>
+  <button class="nav-more" id="navMore" aria-label="更多">更多</button>
+</header>
+<main>
+  <section id="view-today" class="view active"></section>
+  <section id="view-plan" class="view"></section>
+  <section id="view-records" class="view"></section>
+  <section id="view-data" class="view"></section>
+  <section id="view-analysis" class="view"></section>
+  <section id="view-coach" class="view"></section>
+  <section id="view-profile" class="view"></section>
+  <section id="view-library" class="view"></section>
+  <section id="view-strength" class="view"></section>
+  <section id="view-stretch" class="view"></section>
+  <section id="view-theory" class="view"></section>
+  <section id="view-guide" class="view"></section>
+  <section id="view-login" class="view"></section>
+  <section id="view-appearance" class="view"></section>
+  <section id="view-membership" class="view"></section>
+  <section id="view-sponsor" class="view"></section>
+  <section id="view-privacy" class="view"></section>
+  <section id="view-onboarding" class="view"></section>
+  <section id="view-templates" class="view"></section>
+</main>
+<nav class="tabbar" id="tabbar">
+  <button data-view="today" class="on"><span class="tb-ic">◎</span><span>今日</span></button>
+  <button data-view="plan"><span class="tb-ic">≡</span><span>计划</span></button>
+  <button data-view="records"><span class="tb-ic">⌁</span><span>记录</span></button>
+  <button data-view="analysis"><span class="tb-ic">◔</span><span>分析</span></button>
+  <button data-view="profile"><span class="tb-ic">○</span><span>我的</span></button>
+</nav>
+
+<script>
+  // 模拟「已同意隐私 + 已完成引导」的回访用户，避免首屏门禁影响自动化
+  try {
+    localStorage.setItem('werun.settings', JSON.stringify({
+      consent: { accepted: true, at: Date.now(), version: 1 },
+      onboardingDone: true, welcomeSeen: true,
+    }))
+  } catch (e) {}
+</script>
+<script src="data/profile.js"></script>
+<script src="data/index.js"></script>
+<script src="data/activities.js"></script>
+<script src="app.js"></script>
+<script src="plan.js"></script>
+<script src="core.js"></script>
+<script src="runner.js"></script>
+<script src="today.js"></script>
+<script src="records.js"></script>
+<script src="analysis.js"></script>
+<script src="plan-ext.js"></script>
+<script src="coach-ext.js"></script>
+<script src="profile.js"></script>
+<script>if (window.WERUN) WERUN.boot();</script>
+<script>
+(async function () {
+  const results = []
+  const errors = []
+  window.addEventListener('error', (e) => errors.push(String(e.message)))
+  window.addEventListener('unhandledrejection', (e) => errors.push('promise: ' + String(e.reason && e.reason.message || e.reason)))
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  const t = async (name, fn) => {
+    try {
+      const r = await fn()
+      if (r === false) throw new Error('assertion false')
+      results.push(['PASS', name])
+    } catch (e) {
+      results.push(['FAIL', name + ' :: ' + (e && e.message ? e.message : e)])
+    }
+  }
+  const $ = (s) => document.querySelector(s)
+  const click = (s) => { const el = $(s); if (!el) throw new Error('missing ' + s); el.click(); return el }
+  const waitFor = async (fn, ms = 4000) => { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await sleep(40) } return false }
+  const visible = (id) => { const v = document.getElementById('view-' + id); return v && v.classList.contains('active') }
+  const closeSheet = async () => { const c = document.querySelector('.sheet-host .sheet-close'); if (c) c.click(); await sleep(250) }
+  const closeAllSheets = () => {
+    document.querySelectorAll('.sheet-host').forEach((h) => h.remove())
+    document.body.classList.remove('no-scroll')
+  }
+
+  await sleep(300)
+
+  await t('boot: 今日 active', () => visible('today') && document.getElementById('view-today').innerHTML.length > 400)
+  await t('nav: 7 primary tabs', () => document.querySelectorAll('#nav button').length === 7)
+
+  await t('tabbar: 5 items and clickable', async () => {
+    const btns = document.querySelectorAll('#tabbar button[data-view]')
+    if (btns.length !== 5) throw new Error('tabbar count ' + btns.length)
+    const rec = document.querySelector('#tabbar button[data-view="records"]')
+    rec.click()
+    await sleep(150)
+    const viewOk = document.getElementById('view-records').classList.contains('active')
+    const classOk = rec.classList.contains('on')
+    const plan = document.querySelector('#tabbar button[data-view="plan"]')
+    plan.click()
+    await sleep(150)
+    const planOk = document.getElementById('view-plan').classList.contains('active') && plan.classList.contains('on')
+    WERUN.go('today')
+    if (!viewOk || !classOk || !planOk) throw new Error(JSON.stringify({ viewOk, classOk, planOk }))
+    return true
+  })
+
+  for (const id of ['plan', 'records', 'analysis', 'coach', 'profile', 'library', 'guide', 'templates', 'appearance', 'membership', 'sponsor', 'privacy', 'onboarding']) {
+    await t('nav render: ' + id, async () => {
+      const btn = document.querySelector('#nav button[data-view="' + id + '"]')
+      if (btn) btn.click(); else WERUN.go(id)
+      await sleep(60)
+      return visible(id) && document.getElementById('view-' + id).innerHTML.length > 150
+    })
+  }
+
+  await t('more menu opens', async () => {
+    $('#navMore').click()
+    const ok = await waitFor(() => document.querySelectorAll('.sheet-host [data-menu]').length >= 10, 1500)
+    await closeSheet()
+    return ok
+  })
+
+  await t('plan: generate via wizard', async () => {
+    click('#nav button[data-view="plan"]')
+    await sleep(80)
+    const goal = document.querySelector('[data-goal="10K"]')
+    if (goal) goal.click()
+    document.getElementById('planKm').value = '45'
+    document.getElementById('planRace').value = '2027-02-21'
+    document.getElementById('planStart').value = '2026-11-30'
+    document.getElementById('nextStep').click()
+    await sleep(40)
+    document.getElementById('nextStep').click()
+    await sleep(40)
+    document.getElementById('genPlan').click()
+    const ok = await waitFor(() => (document.getElementById('planOut').innerHTML || '').includes('目标评估'))
+    if (!ok) {
+      const po = document.getElementById('planOut')
+      const ref = document.getElementById('refTargetLine')
+      throw new Error('planOut=' + (po ? po.innerHTML.length : 'null')
+        + ' ref=' + (ref ? ref.textContent : '')
+        + ' vals=' + [document.getElementById('planRace').value, document.getElementById('planStart').value, document.getElementById('planKm').value].join('|')
+        + ' step=' + (document.querySelector('.wizard .panel.on') || {}).dataset?.panel)
+    }
+    return true
+  })
+
+  await t('plan: extras rendered', () => (document.getElementById('view-plan').innerHTML).includes('本周七日'))
+  await t('plan: save to library', async () => {
+    const b = document.getElementById('savePlan')
+    if (!b) throw new Error('no savePlan')
+    b.click()
+    await sleep(120)
+    const store = JSON.parse(localStorage.getItem('runcoach.plans') || '{}')
+    return !!(store.plans && store.plans.length) && (document.getElementById('planLib').innerHTML || '').includes('课表')
+  })
+
+  await t('today: shows session', async () => {
+    click('#nav button[data-view="today"]')
+    await sleep(80)
+    const h = document.getElementById('view-today').innerHTML
+    return h.includes('开始跑步') || h.includes('恢复日')
+  })
+
+  await t('plan: 10-day cycle + system', async () => {
+    WERUN.go('plan')
+    await sleep(80)
+    document.getElementById('planCycle').value = '10'
+    document.getElementById('planSystem').value = 'polarized'
+    document.getElementById('genPlan').click()
+    const ok = await waitFor(() => (document.getElementById('planOut').innerHTML || '').includes('10 天小周期'))
+    if (!ok) return false
+    const out = document.getElementById('planOut').innerHTML
+    document.getElementById('savePlan').click()
+    await sleep(150)
+    const store = JSON.parse(localStorage.getItem('runcoach.plans') || '{}')
+    const cur = (store.plans || []).find((x) => x.id === store.current)
+    return out.includes('极化') && !!cur && Number(cur.cfg.cycleDays) === 10 && cur.list[0].days.length === 10
+  })
+
+  await t('plan: send to watch card', async () => {
+    WERUN.invalidate('plan')
+    WERUN.go('plan')
+    await sleep(150)
+    const h = document.getElementById('view-plan').innerHTML
+    return h.includes('发送到手表') && h.includes('导出整份计划 FIT ZIP') && h.includes('检查连接状态')
+  })
+
+  await t('plan: coros status check degrades gracefully', async () => {
+    const b = document.querySelector('[data-px="coros-check"]')
+    if (!b) return false
+    b.click()
+    await sleep(900)
+    const out = document.getElementById('corosSendOut')
+    return !!out && /无法连接|尚未连接|已连接/.test(out.textContent)
+  })
+
+  await t('plan: back to 7-day plan', async () => {
+    document.getElementById('planStart').value = '2026-11-30'
+    document.getElementById('planRace').value = '2027-02-21'
+    document.getElementById('planKm').value = '45'
+    document.getElementById('planCycle').value = '7'
+    document.getElementById('planSystem').value = 'daniels'
+    document.getElementById('genPlan').click()
+    await sleep(200)
+    document.getElementById('savePlan').click()
+    await sleep(120)
+    const store = JSON.parse(localStorage.getItem('runcoach.plans') || '{}')
+    const cur = (store.plans || []).find((x) => x.id === store.current)
+    return !!(cur && Number(cur.cfg.cycleDays) === 7 && cur.cfg.startDate === '2026-11-30')
+  })
+
+  await t('plan: edit single session', async () => {
+    const store = JSON.parse(localStorage.getItem('runcoach.plans') || '{}')
+    const cur = (store.plans || []).find((x) => x.id === store.current)
+    if (!cur) return false
+    const start = new Date(cur.cfg.startDate + 'T12:00:00')
+    const d = new Date(start.getTime() + 9 * 86400000)
+    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    WERUN.openDayEditor(key)
+    if (!(await waitFor(() => document.getElementById('deKm')))) return false
+    document.getElementById('deKm').value = '7.4'
+    document.querySelector('.sheet-host [data-save]').click()
+    await sleep(350)
+    const p2 = JSON.parse(localStorage.getItem('runcoach.plans') || '{}')
+    const cur2 = (p2.plans || []).find((x) => x.id === p2.current)
+    return !!cur2 && JSON.stringify(cur2) !== JSON.stringify(cur)
+  })
+
+  await t('today: adjust sheet downgrades', async () => {
+    closeAllSheets()
+    WERUN.invalidate('today')
+    WERUN.go('today')
+    await sleep(120)
+    const info = { before: (localStorage.getItem('runcoach.plans') || '').length }
+    const b = document.querySelector('[data-today="adjust"]')
+    if (!b) {
+      const h = WERUN.sessionFor()
+      const st = JSON.parse(localStorage.getItem('runcoach.plans') || '{}')
+      const cur = (st.plans || []).find((x) => x.id === st.current)
+      throw new Error('no adjust btn; hit=' + (h ? h.day.type + '/' + h.day.title : 'none')
+        + '; cfg=' + (cur ? JSON.stringify(cur.cfg) : 'none')
+        + '; view=' + (document.getElementById('view-today').innerHTML.slice(0, 160).replace(/\s+/g, ' ')))
+    }
+    b.click()
+    const ok = await waitFor(() => document.querySelector('.sheet-host [data-adj="downgrade"]'))
+    if (!ok) throw new Error('no adjust sheet')
+    const hit = WERUN.sessionFor()
+    info.day = hit && hit.day ? hit.day.type + '/' + hit.day.title : 'none'
+    document.querySelector('.sheet-host [data-adj="downgrade"]').click()
+    if (!(await waitFor(() => document.querySelector('.sheet-host [data-yes]')))) throw new Error('no confirm ' + JSON.stringify(info))
+    await sleep(80)
+    document.querySelector('.sheet-host [data-yes]').click()
+    await sleep(600)
+    info.after = (localStorage.getItem('runcoach.plans') || '').length
+    info.sheets = document.querySelectorAll('.sheet-host').length
+    info.hit2 = (() => { const h = WERUN.sessionFor(); return h && h.day ? h.day.type + '/' + h.day.title : 'none' })()
+    if (localStorage.getItem('runcoach.plans') === info.before) throw new Error(JSON.stringify(info))
+    return true
+  })
+
+  await t('today: checkin sheet saves', async () => {
+    closeAllSheets()
+    WERUN.invalidate('today')
+    WERUN.go('today')
+    await sleep(120)
+    const b = document.querySelector('[data-today="done"]') || document.querySelector('[data-today="start"]')
+    if (!b) throw new Error('no checkin entry')
+    b.click()
+    const ok = await waitFor(() => document.querySelector('.sheet-host [data-save]'))
+    if (!ok) throw new Error('no checkin sheet')
+    document.querySelector('.sheet-host .rpe-scale button[data-v="7"]').click()
+    document.querySelector('.sheet-host [data-save]').click()
+    await sleep(400)
+    const c = JSON.parse(localStorage.getItem('runcoach.checkins') || '{}')
+    return Object.keys(c).length > 0
+  })
+
+  await t('runner: opens and closes', async () => {
+    closeAllSheets()
+    const info = {}
+    const b = document.querySelector('[data-today="start"]')
+    if (!b) throw new Error('no start button')
+    info.btn = b.className + '/' + b.textContent.trim()
+    b.click()
+    await sleep(200)
+    info.hasRunner = !!document.querySelector('.runner-host')
+    if (!info.hasRunner) {
+      WERUN.runner.open(WERUN.sessionFor())
+      await sleep(200)
+      info.hasRunner2 = !!document.querySelector('.runner-host')
+      info.hit = (() => { const h = WERUN.sessionFor(); return h && h.day ? h.day.type : 'none' })()
+      throw new Error(JSON.stringify(info))
+    }
+    document.getElementById('rStart').click()
+    await sleep(400)
+    info.timer = document.getElementById('rTimer').textContent
+    document.querySelector('.runner-host [data-r="close"]').click()
+    if (!(await waitFor(() => document.querySelector('.sheet-host [data-yes]')))) throw new Error('no runner confirm ' + JSON.stringify(info))
+    await sleep(80)
+    document.querySelector('.sheet-host [data-yes]').click()
+    await waitFor(() => !document.querySelector('.runner-host'), 2000)
+    info.removed = !document.querySelector('.runner-host')
+    info.sheets = document.querySelectorAll('.sheet-host').length
+    if (!info.removed) throw new Error(JSON.stringify(info))
+    return true
+  })
+
+  await t('records: manual add', async () => {
+    click('#nav button[data-view="records"]')
+    await sleep(100)
+    click('[data-r="manual"]')
+    if (!(await waitFor(() => document.getElementById('mwKm')))) return false
+    document.getElementById('mwKm').value = '8.4'
+    document.getElementById('mwMin').value = '47'
+    document.getElementById('mwTitle').value = '自测跑'
+    document.querySelector('.sheet-host [data-save]').click()
+    await sleep(350)
+    const w = JSON.parse(localStorage.getItem('werun.workouts') || '[]')
+    return w.length > 0 && document.getElementById('view-records').innerHTML.includes('自测跑')
+  })
+
+  await t('coach: rule chat replies', async () => {
+    click('#nav button[data-view="coach"]')
+    await sleep(80)
+    const inp = document.getElementById('coachChatInput')
+    inp.value = '今天练什么'
+    document.getElementById('coachChatSend').click()
+    const ok = await waitFor(() => (document.getElementById('coachChatLog').innerHTML || '').includes('今天'), 3000)
+    return ok && document.querySelectorAll('#coachChatLog .bubble').length >= 2
+  })
+
+  await t('appearance: switch theme', async () => {
+    click('#nav button[data-view="profile"]')
+    await sleep(60)
+    WERUN.go('appearance')
+    await sleep(80)
+    click('[data-theme-pick="paper"]')
+    await sleep(120)
+    const ok = document.documentElement.getAttribute('data-theme') === 'paper'
+    WERUN.saveSettings({ theme: 'auto' })
+    return ok
+  })
+
+  await t('profile: backup export builds dump', () => {
+    const dump = WERUN.store.dump()
+    return Object.keys(dump.keys).length > 5
+  })
+
+  await t('analysis: model and heat render', async () => {
+    click('#nav button[data-view="analysis"]')
+    await sleep(120)
+    const h = document.getElementById('view-analysis').innerHTML
+    return h.includes('体能—疲劳模型') && h.includes('heat-cell') && h.includes('ACWR')
+  })
+
+  await t('coach: floating button opens coach', async () => {
+    const fab = document.querySelector('.coach-fab')
+    if (!fab) return false
+    fab.click()
+    await sleep(120)
+    return document.getElementById('view-coach').classList.contains('active')
+  })
+
+  await t('privacy: consent gate', async () => {
+    WERUN.saveSettings({ consent: { accepted: false, at: null, version: 1 } })
+    WERUN.gates()
+    const ok = await waitFor(() => document.querySelector('.sheet-host [data-agree]'))
+    if (!ok) return false
+    document.querySelector('.sheet-host [data-agree]').click()
+    await sleep(150)
+    return WERUN.settings().consent.accepted === true
+  })
+
+  await t('no uncaught errors', () => errors.length === 0 || (() => { throw new Error(errors.join(' | ')) })())
+
+  const host = document.createElement('pre')
+  host.id = 'selftest'
+  host.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;color:#000;padding:16px;overflow:auto;font-size:12px;white-space:pre-wrap'
+  const fails = results.filter((r) => r[0] === 'FAIL')
+  host.textContent = 'SELFTEST ' + (fails.length ? 'FAIL' : 'PASS') + ' ' + (results.length - fails.length) + '/' + results.length + '\n'
+    + results.map((r) => r[0] + '  ' + r[1]).join('\n')
+    + (errors.length ? '\nERRORS:\n' + errors.join('\n') : '')
+  document.body.appendChild(host)
+  document.title = 'SELFTEST ' + (fails.length ? 'FAIL' : 'PASS')
+})()
+</script>
+</body>
+</html>

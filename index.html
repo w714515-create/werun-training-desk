@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>WERUN 训练专用</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles-app.css">
+</head>
+<body>
+<div class="disclaimer">免责声明：本站内容仅供参考，不构成医疗或专业训练指导；请根据自身健康状况与身体实际感受量力锻炼，如出现胸闷、头晕、心悸等不适应立即停止并就医。过量运动存在风险，后果由使用者自行承担。</div>
+<header class="app">
+  <div class="brand">
+    <span class="mark">WERUN</span>
+    <span class="sub">WERUN TRAINING DESK</span>
+  </div>
+  <nav id="nav">
+    <button data-view="today" class="active">今日</button>
+    <button data-view="plan">计划</button>
+    <button data-view="records">记录</button>
+    <button data-view="data">数据</button>
+    <button data-view="analysis">分析</button>
+    <button data-view="coach">教练</button>
+    <button data-view="profile">我的</button>
+  </nav>
+  <button class="nav-more" id="navMore" aria-label="更多">更多</button>
+</header>
+
+<main>
+  <section id="view-today" class="view active"></section>
+  <section id="view-plan" class="view"></section>
+  <section id="view-records" class="view"></section>
+  <section id="view-data" class="view"></section>
+  <section id="view-analysis" class="view"></section>
+  <section id="view-coach" class="view"></section>
+  <section id="view-profile" class="view"></section>
+  <section id="view-library" class="view"></section>
+  <section id="view-strength" class="view"></section>
+  <section id="view-stretch" class="view"></section>
+  <section id="view-theory" class="view"></section>
+  <section id="view-guide" class="view"></section>
+  <section id="view-login" class="view"></section>
+  <section id="view-appearance" class="view"></section>
+  <section id="view-membership" class="view"></section>
+  <section id="view-sponsor" class="view"></section>
+  <section id="view-privacy" class="view"></section>
+  <section id="view-onboarding" class="view"></section>
+  <section id="view-templates" class="view"></section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-view="today" class="on"><span class="tb-ic">◎</span><span>今日</span></button>
+  <button data-view="plan"><span class="tb-ic">≡</span><span>计划</span></button>
+  <button data-view="records"><span class="tb-ic">⌁</span><span>记录</span></button>
+  <button data-view="analysis"><span class="tb-ic">◔</span><span>分析</span></button>
+  <button data-view="profile"><span class="tb-ic">○</span><span>我的</span></button>
+</nav>
+
+<footer class="app">
+  WERUN · 训练理论参考：丹尼尔斯《经典跑步训练法》、Bompa《周期训练理论与方法》、《耐力训练》、《核心区训练》、《动态拉伸训练》、《体育运动中的筋膜松解术》、《触发点疗法》、《解剖列车》、《运动员恢复指南》、《同期有氧和力量训练》。数据来自高驰 COROS（本地解析，未经上传）。
+</footer>
+
+<script src="data/profile.js"></script>
+<script src="data/index.js"></script>
+<script src="data/activities.js"></script>
+<script src="app.js"></script>
+<script src="plan.js"></script>
+<script src="core.js"></script>
+<script src="runner.js"></script>
+<script src="today.js"></script>
+<script src="records.js"></script>
+<script src="analysis.js"></script>
+<script src="plan-ext.js"></script>
+<script src="coach-ext.js"></script>
+<script src="profile.js"></script>
+<script>if (window.WERUN) WERUN.boot();</script>
+</body>
+</html>
